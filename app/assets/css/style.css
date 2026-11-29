@@ -180,12 +180,49 @@ footer {
 /* Высота проводника ограничена, прокрутка работает внутри его колонок. */
 .browser-content {
     display: grid;
-    grid-template-columns: 60% 40%;
+    grid-template-columns: minmax(140px, var(--tree-pane-width, 60%)) 8px minmax(150px, 1fr);
     min-width: 0;
     min-height: 330px;
     height: min(52vh, 560px);
     max-height: 560px;
     overflow: hidden;
+}
+
+/* Перетаскиваемая граница между деревом и списком треков. */
+.browser-splitter {
+    position: relative;
+    z-index: 1;
+    width: 8px;
+    margin-left: -4px;
+    margin-right: -4px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+}
+
+.browser-splitter::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: #3b3b3b;
+    content: "";
+    transition: background .12s, width .12s;
+}
+
+.browser-splitter:hover::after,
+.browser-splitter:focus-visible::after,
+.browser-splitter.dragging::after {
+    left: 2px;
+    width: 4px;
+    background: var(--green);
+}
+
+body.resizing-columns {
+    cursor: col-resize;
+    user-select: none;
 }
 
 /* Левая колонка с деревом папок. */
@@ -589,10 +626,26 @@ footer {
     }
 
     .browser-content {
-        grid-template-columns: 50% 50%;
+        grid-template-columns: minmax(110px, var(--tree-pane-width, 50%)) 12px minmax(110px, 1fr);
         height: 55vh;
         min-height: 300px;
         max-height: 55vh;
+    }
+
+    .browser-splitter {
+        width: 12px;
+        margin-left: -6px;
+        margin-right: -6px;
+    }
+
+    .browser-splitter::after {
+        left: 5px;
+    }
+
+    .browser-splitter:hover::after,
+    .browser-splitter:focus-visible::after,
+    .browser-splitter.dragging::after {
+        left: 4px;
     }
 
     .folder-tree {
