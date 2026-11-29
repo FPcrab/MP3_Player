@@ -13,7 +13,7 @@ if (!is_logged_in()) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#171717">
-  <title><?= htmlspecialchars((string)getenv('APP_NAME') ?: 'Winamp Web', ENT_QUOTES) ?></title>
+  <title><?= htmlspecialchars((string)getenv('APP_NAME') ?: 'WebAMP', ENT_QUOTES) ?></title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
@@ -21,7 +21,7 @@ if (!is_logged_in()) {
 <body>
   <main class="app-shell">
     <header class="titlebar">
-      <div class="brand"><span class="brand-mark">W</span><span>WINAMP <small>WEB PLAYER</small></span></div>
+      <div class="brand"><span class="brand-mark">W</span><span>WEBAMP <small>WEB PLAYER</small></span></div>
       <div class="header-actions">
         <span id="sourceLabel" class="source-label">СЕРВЕРНАЯ МУЗЫКА</span>
         <button id="logoutBtn" class="tiny-button" title="Выйти">ВЫХОД</button>
