@@ -72,7 +72,7 @@ if (!is_logged_in()) {
         <div class="volume-control"><span>VOL</span><input id="volumeBar" type="range" min="0" max="100" value="80"></div>
       </div>
     </section>
-    <footer>WINAMP WEB · НИКАКОЙ ЛИШНЕЙ МУЗЫКАЛЬНОЙ МАГИИ</footer>
+    <footer>WebAMP · ПРОСТО ПЛЕЕР КОТОРЫЙ НЕ ПЫТАЕТСЯ ТЕБЯ ТРАХНУТЬ</footer>
   </main>
   <audio id="audio" preload="metadata"></audio>
   <script src="/assets/js/app.js"></script>
