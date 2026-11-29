@@ -11,7 +11,8 @@
     shuffle: false,
     repeat: false,
     volume: Number(localStorage.getItem('winamp-volume') ?? 80) / 100,
-    currentObjectUrl: null
+    currentObjectUrl: null,
+    tree: new Map()
   };
 
   const formatTime = seconds => {
@@ -35,46 +36,77 @@
     $('uploadStatus').classList.toggle('error', error);
   }
 
+  function getTreeNode(path) {
+    if (!state.tree.has(path)) state.tree.set(path, {loaded: false, expanded: false, children: []});
+    return state.tree.get(path);
+  }
+
+  async function loadTreeChildren(path) {
+    const node = getTreeNode(path);
+    if (node.loaded) return node.children;
+    const data = await api(`/api/list.php?path=${encodeURIComponent(path)}`);
+    node.children = data.items.filter(item => item.type === 'folder').map(item => ({
+      name: item.name, path: item.path
+    }));
+    node.loaded = true;
+    return node.children;
+  }
+
   async function loadFolder(path = '') {
     state.serverPath = path;
-    const data = await api(`/api/list.php?path=${encodeURIComponent(path)}`);
-    renderTree();
-    renderTracks(data.items);
-    $('currentPath').textContent = '/ Музыка' + (path ? ' / ' + path : '');
-  }
-
-  async function getFolderTree(path = '', depth = 0) {
-    if (depth > 12) return [];
-    const data = await api(`/api/list.php?path=${encodeURIComponent(path)}`);
-    const folders = data.items.filter(item => item.type === 'folder');
-    const result = [];
-    for (const folder of folders) {
-      result.push(folder);
-      folder.children = await getFolderTree(folder.path, depth + 1);
+    try {
+      const data = await api(`/api/list.php?path=${encodeURIComponent(path)}`);
+      renderTree();
+      renderTracks(data.items);
+      $('currentPath').textContent = '/ Музыка' + (path ? ' / ' + path : '');
+    } catch (error) {
+      setStatus(error.message, true);
+      throw error;
     }
-    return result;
   }
 
-  async function renderTree() {
+  function renderTree() {
     if (state.source === 'local') {
       $('folderTree').innerHTML = '<div class="tree-root">УСТРОЙСТВО</div><div class="tree-note">Выбранная папка отображается плоским списком с сохранением относительных путей.</div>';
       return;
     }
-    try {
-      const tree = await getFolderTree('');
-      const draw = (items, depth = 0) => items.map(item =>
-        `<button class="tree-item ${state.serverPath === item.path ? 'selected' : ''}" style="--depth:${depth}" data-path="${escapeHtml(item.path)}"><span>▸</span>${escapeHtml(item.name)}</button>` +
-        draw(item.children || [], depth + 1)
-      ).join('');
-      $('folderTree').innerHTML = `<button class="tree-item ${state.serverPath === '' ? 'selected' : ''}" data-path=""><span>▾</span>Музыка</button>${draw(tree)}`;
-      $('folderTree').querySelectorAll('[data-path]').forEach(button => button.addEventListener('click', () => loadFolder(button.dataset.path)));
-    } catch (error) {
-      $('folderTree').textContent = error.message;
-    }
+    const draw = (items, depth = 0) => items.map(item => {
+      const node = getTreeNode(item.path);
+      const hasChildren = node.children.length > 0;
+      const arrow = hasChildren ? (node.expanded ? '▾' : '▸') : '·';
+      return `<div class="tree-node">
+        <button class="tree-toggle ${hasChildren ? '' : 'spacer'}" data-action="toggle" data-path="${escapeHtml(item.path)}" aria-label="Раскрыть папку">${arrow}</button>
+        <button class="tree-label ${state.serverPath === item.path ? 'selected' : ''}" data-action="select" data-path="${escapeHtml(item.path)}" style="padding-left:${5 + depth * 12}px">${escapeHtml(item.name)}</button>
+      </div>` + (node.expanded ? `<div class="tree-children">${draw(node.children, depth + 1)}</div>` : '');
+    }).join('');
+    const root = getTreeNode('');
+    $('folderTree').innerHTML = `<div class="tree-node tree-root">
+      <button class="tree-toggle" data-action="toggle" data-path="">${root.expanded ? '▾' : '▸'}</button>
+      <button class="tree-label ${state.serverPath === '' ? 'selected' : ''}" data-action="select" data-path="">Музыка</button>
+    </div>${root.expanded ? draw(root.children) : ''}`;
   }
+
+  $('folderTree').addEventListener('click', async event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const path = button.dataset.path;
+    if (button.dataset.action === 'select') {
+      await loadFolder(path);
+      return;
+    }
+    const node = getTreeNode(path);
+    try {
+      if (!node.loaded) await loadTreeChildren(path);
+      node.expanded = !node.expanded;
+      renderTree();
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
 
   function renderTracks(items) {
     state.playlist = items.filter(item => item.type === 'audio').map(item => ({...item, source: 'server'}));
+    state.index = -1;
     renderPlaylist();
   }
 
@@ -121,7 +153,7 @@
       $('playBtn').textContent = 'Ⅱ';
     } catch (error) {
       $('playBtn').textContent = '▶';
-      setStatus('Браузер не разрешил воспроизведение. Нажми Play ещё раз.', true);
+      setStatus('Не удалось запустить аудио. Проверь файл и доступ к потоку.', true);
     }
   }
 
@@ -141,6 +173,7 @@
     $('uploadFilesBtn').classList.toggle('hidden', source !== 'server');
     $('uploadFolderBtn').classList.toggle('hidden', source !== 'server');
     $('chooseLocalFolderBtn').classList.toggle('hidden', source !== 'local');
+    localStorage.setItem('winamp-source', source);
     state.index = -1;
     audio.pause();
     if (source === 'server') loadFolder(state.serverPath || '');
@@ -158,6 +191,7 @@
       source: 'local',
       url: state.localUrls.get(file)
     }));
+    state.index = -1;
     renderPlaylist();
     $('currentPath').textContent = state.localFiles.length ? '/ Устройство' : '/ Выбери папку на устройстве';
   }
@@ -180,9 +214,6 @@
     if (!files.length) return setStatus('Аудиофайлы не найдены', true);
     const form = new FormData();
     files.forEach(file => form.append('files[]', file, file.name));
-    form.append('relative_paths', JSON.stringify(files.map(file => file.webkitRelativePath || file.name)));
-    // PHP получает массив относительных путей отдельным полем — отправляем их повторяющимися параметрами.
-    form.delete('relative_paths');
     files.forEach(file => form.append('relative_paths[]', file.webkitRelativePath || file.name));
     setStatus(`Загрузка: 0 / ${files.length}`);
     try {
@@ -191,6 +222,8 @@
       const result = await response.json();
       setStatus(`Загружено: ${result.uploaded}${result.failed?.length ? ` · ошибок: ${result.failed.length}` : ''}`, !!result.failed?.length);
       await loadFolder(state.serverPath);
+      // После загрузки обновляем ветку дерева только там, где пользователь её уже раскрыл.
+      state.tree.forEach((node, path) => { if (node.expanded) node.loaded = false; });
     } catch (error) {
       setStatus(error.message, true);
     }
@@ -254,7 +287,6 @@
     location.href = '/login.php';
   });
 
-  // Сохраняем только интерфейсные настройки конкретного браузера, не общую очередь.
   const savedSource = localStorage.getItem('winamp-source');
   if (savedSource === 'local' || savedSource === 'server') state.source = savedSource;
   document.querySelectorAll('.source-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.source === state.source));
@@ -262,11 +294,12 @@
   $('uploadFilesBtn').classList.toggle('hidden', state.source !== 'server');
   $('uploadFolderBtn').classList.toggle('hidden', state.source !== 'server');
   $('chooseLocalFolderBtn').classList.toggle('hidden', state.source !== 'local');
-  document.querySelectorAll('.source-tab').forEach(tab => tab.addEventListener('click', () => localStorage.setItem('winamp-source', tab.dataset.source)));
-  if (state.source === 'server') loadFolder('');
-  else renderLocalTracks();
+  if (state.source === 'server') {
+    // Сразу раскрываем только корень; остальные папки подгружаются по нажатию стрелки.
+    getTreeNode('').expanded = true;
+    loadTreeChildren('').then(() => { renderTree(); return loadFolder(''); }).catch(error => setStatus(error.message, true));
+  } else renderLocalTracks();
 
-  // Media Session подключает кнопки на гарнитуре и системном экране блокировки там, где это поддерживается.
   if ('mediaSession' in navigator) {
     navigator.mediaSession.setActionHandler('play', () => audio.play());
     navigator.mediaSession.setActionHandler('pause', () => audio.pause());
