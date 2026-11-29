@@ -589,7 +589,7 @@ footer {
     }
 
     .browser-content {
-        grid-template-columns: 60% 40%;
+        grid-template-columns: 50% 50%;
         height: 55vh;
         min-height: 300px;
         max-height: 55vh;
