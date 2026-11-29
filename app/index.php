@@ -42,8 +42,9 @@ if (!is_logged_in()) {
       <input id="fileInput" type="file" accept="audio/*,.mp3" multiple hidden>
       <input id="folderUploadInput" type="file" accept="audio/*,.mp3" webkitdirectory directory multiple hidden>
       <input id="localFolderInput" type="file" accept="audio/*,.mp3" webkitdirectory directory multiple hidden>
-      <div class="browser-content">
+      <div class="browser-content" id="browserContent">
         <aside class="folder-tree" id="folderTree"><div class="muted">Загрузка папок…</div></aside>
+        <div class="browser-splitter" id="browserSplitter" role="separator" aria-label="Изменить ширину дерева каталогов" aria-orientation="vertical" aria-valuemin="10" aria-valuemax="90" aria-valuenow="60" tabindex="0"></div>
         <div class="track-area">
           <div class="pathline" id="currentPath">/ Музыка</div>
           <div class="track-list" id="trackList"><div class="empty-state">Выбери папку слева</div></div>
