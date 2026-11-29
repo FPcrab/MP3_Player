@@ -36,6 +36,74 @@
     $('uploadStatus').classList.toggle('error', error);
   }
 
+  // Разделитель меняет ширину колонок независимо на каждом устройстве.
+  const splitter = $('browserSplitter');
+  const browserContent = $('browserContent');
+  const splitterStorageKey = 'webamp-tree-width';
+  const minTreeWidth = 140;
+  const minTrackWidth = 150;
+
+  function setTreeWidth(ratio, save = false) {
+    const width = browserContent.clientWidth;
+    if (!width) return;
+
+    const minRatio = minTreeWidth / width;
+    const maxRatio = 1 - minTrackWidth / width;
+    const clampedRatio = Math.min(maxRatio, Math.max(minRatio, ratio));
+
+    browserContent.style.setProperty('--tree-pane-width', `${clampedRatio * 100}%`);
+    splitter.setAttribute('aria-valuenow', String(Math.round(clampedRatio * 100)));
+
+    if (save) localStorage.setItem(splitterStorageKey, String(clampedRatio));
+  }
+
+  const savedTreeWidth = Number(localStorage.getItem(splitterStorageKey));
+  if (Number.isFinite(savedTreeWidth) && savedTreeWidth > 0 && savedTreeWidth < 1) {
+    setTreeWidth(savedTreeWidth);
+  }
+
+  let draggingSplitter = false;
+
+  splitter.addEventListener('pointerdown', event => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    draggingSplitter = true;
+    splitter.setPointerCapture(event.pointerId);
+    splitter.classList.add('dragging');
+    document.body.classList.add('resizing-columns');
+    event.preventDefault();
+  });
+
+  splitter.addEventListener('pointermove', event => {
+    if (!draggingSplitter) return;
+    const bounds = browserContent.getBoundingClientRect();
+    setTreeWidth((event.clientX - bounds.left) / bounds.width, true);
+  });
+
+  function stopSplitterDrag() {
+    if (!draggingSplitter) return;
+    draggingSplitter = false;
+    splitter.classList.remove('dragging');
+    document.body.classList.remove('resizing-columns');
+  }
+
+  splitter.addEventListener('pointerup', stopSplitterDrag);
+  splitter.addEventListener('pointercancel', stopSplitterDrag);
+  splitter.addEventListener('lostpointercapture', stopSplitterDrag);
+
+  splitter.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const current = parseFloat(getComputedStyle(browserContent).gridTemplateColumns);
+    const width = browserContent.clientWidth;
+    const step = event.shiftKey ? 40 : 15;
+    setTreeWidth((current + (event.key === 'ArrowRight' ? step : -step)) / width, true);
+  });
+
+  window.addEventListener('resize', () => {
+    const saved = Number(localStorage.getItem(splitterStorageKey));
+    if (Number.isFinite(saved) && saved > 0 && saved < 1) setTreeWidth(saved);
+  });
+
   function getTreeNode(path) {
     if (!state.tree.has(path)) state.tree.set(path, {loaded: false, expanded: false, children: []});
     return state.tree.get(path);
