@@ -40,10 +40,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#171717"><title>Вход · Winamp Web</title>
+<meta name="theme-color" content="#171717"><title>Вход · WebAMP</title>
 <link rel="stylesheet" href="/assets/css/style.css"></head>
 <body class="login-body"><form class="login-card" method="post">
-  <div class="brand login-brand"><span class="brand-mark">W</span><span>WINAMP <small>WEB PLAYER</small></span></div>
+  <div class="brand login-brand"><span class="brand-mark">W</span><span>WebAMP <small>WEB PLAYER</small></span></div>
   <label for="password">ПАРОЛЬ ДОСТУПА</label>
   <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
   <?php if ($error !== ''): ?><div class="login-error"><?= htmlspecialchars($error, ENT_QUOTES) ?></div><?php endif; ?>
