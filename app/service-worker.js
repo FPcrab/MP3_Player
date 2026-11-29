@@ -1,4 +1,4 @@
-const CACHE_NAME = 'winamp-shell-v2';
+const CACHE_NAME = 'winamp-shell-v3';
 const SHELL = ['/', '/assets/css/style.css', '/assets/js/app.js', '/manifest.webmanifest', '/assets/icons/icon.svg'];
 
 self.addEventListener('install', event => {
