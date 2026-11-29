@@ -180,7 +180,7 @@ footer {
 /* Высота проводника ограничена, прокрутка работает внутри его колонок. */
 .browser-content {
     display: grid;
-    grid-template-columns: 35px minmax(0, 1fr) 75px;
+    grid-template-columns: 230px minmax(0, 1fr);
     min-width: 0;
     min-height: 330px;
     height: min(52vh, 560px);
@@ -283,7 +283,7 @@ footer {
 
 .track-row {
     display: grid;
-    grid-template-columns: 60% 40%;
+    grid-template-columns: 35px minmax(0, 1fr) 75px;
     align-items: center;
     width: 100%;
     padding: 7px 8px;
@@ -589,7 +589,7 @@ footer {
     }
 
     .browser-content {
-        grid-template-columns: 60% 40%;
+        grid-template-columns: 112px minmax(0, 1fr);
         height: 55vh;
         min-height: 300px;
         max-height: 55vh;
