@@ -1,0 +1,31 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT:-256M}
+        MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE:-500M}
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-Winamp Web}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in .env}
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-86400}
+    volumes:
+      - ./app:/var/www/html:ro
+      - ${MUSIC_HOST_PATH:-/srv/winamp/music}:/var/www/music
+    expose:
+      - "9000"
+
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./app:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    expose:
+      - "80"

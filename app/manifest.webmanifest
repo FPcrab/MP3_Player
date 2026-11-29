@@ -1,0 +1,12 @@
+{
+  "name": "Winamp Web Player",
+  "short_name": "Winamp",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#171717",
+  "orientation": "any",
+  "icons": [
+    {"src": "/assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
