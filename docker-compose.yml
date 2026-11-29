@@ -7,7 +7,7 @@ services:
         MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE:-500M}
     restart: unless-stopped
     environment:
-      APP_NAME: ${APP_NAME:-Winamp Web}
+      APP_NAME: ${APP_NAME:-WebAMP}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in .env}
       SESSION_LIFETIME: ${SESSION_LIFETIME:-86400}
