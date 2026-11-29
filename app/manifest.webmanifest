@@ -1,6 +1,6 @@
 {
-  "name": "Winamp Web Player",
-  "short_name": "Winamp",
+  "name": "WebAMP Web Player",
+  "short_name": "WebAMP",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#111111",
