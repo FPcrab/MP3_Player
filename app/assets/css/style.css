@@ -283,7 +283,7 @@ footer {
 
 .track-row {
     display: grid;
-    grid-template-columns: 35px minmax(0, 1fr) 75px;
+    grid-template-columns: 60% 40%;
     align-items: center;
     width: 100%;
     padding: 7px 8px;
