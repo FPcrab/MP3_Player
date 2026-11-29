@@ -72,7 +72,7 @@
     }
     const draw = (items, depth = 0) => items.map(item => {
       const node = getTreeNode(item.path);
-      const hasChildren = node.children.length > 0;
+      const hasChildren = !node.loaded || node.children.length > 0;
       const arrow = hasChildren ? (node.expanded ? '▾' : '▸') : '·';
       return `<div class="tree-node">
         <button class="tree-toggle ${hasChildren ? '' : 'spacer'}" data-action="toggle" data-path="${escapeHtml(item.path)}" aria-label="Раскрыть папку">${arrow}</button>
